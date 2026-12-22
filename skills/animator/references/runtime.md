@@ -25,12 +25,14 @@ animator render outputs/first --subtitles
 animator prompts outputs/lesson
 # Call the host generator, inspect the returned images and save scene_XX.png.
 animator regions outputs/lesson
+# For freeform/hub/schema boards inspect scene_XX.clusters.png, map beats to scene_XX.regions.json.
 # Only with authorization and a configured voice:
 animator audio outputs/lesson --provider fish
 animator validate outputs/lesson
 ```
 
 - `prompts` writes one UTF-8 request per scene under `prompts/` and refreshes `narration_final.txt`. It does not send anything. Send only the requests corresponding to the current storyboard, not stale files from removed scenes.
+- `regions` auto-detects `grid`, `split`/`pipeline` columns, and `stack`/`rows`, and falls back to `clusters` (`scene_XX.clusters.png` + `scene_XX.clusters.json`) for freeform creative layouts. Run `animator clusters DIR` anytime to inspect numbered disjoint ink boxes on any board.
 - `audio DIR --provider fish` sends spoken lines to Fish Audio and can incur charges. Set `FISH_AUDIO_API_KEY` and an authorized `FISH_AUDIO_VOICE` via the process environment. An explicit `--voice ID` overrides that selection. The Russian example used the Energetic Narrator voice (`48ec28a45588422b977a86460c11977f`) and `s3-pro-free`. Confirm access and usage rights. Override the model with `FISH_AUDIO_MODEL` if necessary. Never print keys or save them in project files. A missing credential is a blocker for synthesis, not permission to change providers.
 - With supplied recordings skip `audio` entirely. Use actual measured windows, not estimated text lengths. For a silent animation run `render DIR --silent 8` on PNGs alone.
 - Only if explicitly requested for scratch listening, `audio DIR --provider flite` uses an English FFmpeg voice; `audio DIR --provider espeak --voice ru` uses local eSpeak NG. Use a separate preview directory. Never substitute these for a requested natural voice.
@@ -46,7 +48,7 @@ animator render outputs/lesson --subtitles
 animator render outputs/lesson --reels
 ```
 
-`master.mp4` is clean. `subtitles.mp4` is 1280×720. `reels.mp4` fits the full board into 1080×1920; it does not select excerpts. Both captioned exports have a UTF-8 SRT. Reels and landscape have independent caches. Editing the SRT does not change burned-in text.
+`master.mp4` is clean 1280×720. `subtitles.mp4` is 1280×720 with synchronized captions. `reels.mp4` renders 1080×1920 using a smooth dynamic pan-and-zoom camera that follows each active beat across the board and pulls back to reveal the complete board at the end of each scene. Multi-scene exports automatically add a smooth 0.45s whiteboard horizontal pan transition between boards (with exact silence and shifted SRT timestamps). Both captioned exports have a UTF-8 SRT. Reels and landscape have independent caches. Editing the SRT does not change burned-in text.
 
 ## Recovery
 

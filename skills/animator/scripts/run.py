@@ -56,7 +56,8 @@ def arguments():
     init = commands.add_parser('init', help='start a new project from the editable example')
     init.add_argument('project', type=Path)
     for name, help_text in [('prompts', 'prepare scene prompts for the agent’s image tool and extract narration'),
-                            ('regions', 'locate drawings and labels on new 2x2 boards without replacing manual regions')]:
+                            ('regions', 'locate drawings and labels on boards (grid/columns/rows or cluster guide) without replacing manual regions'),
+                            ('clusters', 'export numbered ink-cluster overlays for custom creative boards')]:
         commands.add_parser(name, help=help_text).add_argument('project', type=Path)
     audio = commands.add_parser('audio', help='synthesize storyboard lines; reuse unchanged takes')
     audio.add_argument('project', type=Path)
@@ -108,12 +109,17 @@ def run(args):
         shots = [Shot(path, None, [], [], args.silent) for path in files]
     else:
         board = Storyboard.model_validate_json((root / 'storyboard.json').read_bytes())
-        if args.command in ('prompts', 'regions'):
+        if args.command in ('prompts', 'regions', 'clusters'):
             import boards
             if args.command == 'prompts':
                 boards.prompts(root, board)
-            else:
+            elif args.command == 'regions':
                 boards.regions(root, board)
+            else:
+                for i in range(len(board.scenes)):
+                    image = root / f'scene_{i:02}.png'
+                    png_out, json_out = boards.write_cluster_guide(image)
+                    print(f'{png_out} + {json_out}')
             return 0
         if args.command == 'audio':
             synthesize(root, board.lines, args.provider, args.voice, tuple(args.redo) if args.redo else None)

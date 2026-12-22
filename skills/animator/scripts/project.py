@@ -26,6 +26,7 @@ class Scene(BaseModel):
     title: str
     layout: str
     beats: list[Beat] = Field(min_length=1)
+    composition: str | None = None
 
 
 class Storyboard(BaseModel):
