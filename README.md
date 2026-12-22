@@ -46,6 +46,8 @@ Open `outputs/first/master.mp4`. If your agent installs elsewhere, set `RUN` to 
 
 These examples use original [Python illustrations](examples/draw.py) and the offline English Flite voice. Copy an input directory to a writable project before generating narration. `init` copies the rain example directly. [Reviewed recordings](examples/voice/) and their timing and approval fingerprints are kept separately for reproducible CI exports. These are sample-specific; a change to any line, window or WAV requires a new listening pass.
 
+On a [GitHub-hosted Ubuntu runner](https://github.com/t0uchY233/animator/actions/runs/51017303778), encoding these 8–11 second examples took about 4–5 seconds each with one logical CPU. That excludes setup, writing, art, voice generation and listening. It is not a guarantee for other hardware or more detailed drawings.
+
 ## What runs where
 
 - **The agent** reads sources, checks coverage, writes and reviews a storyboard, and obtains drawings. It needs document or web access for those inputs. Use its image tool, original programmatic art or your PNGs. No proprietary image model is bundled.

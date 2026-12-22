@@ -24,11 +24,22 @@ jobs:
           source_dir="$PWD"
           mkdir -p "$RUNNER_TEMP/first run"
           cd "$RUNNER_TEMP/first run"
-          npx --yes skills add "$source_dir" --skill animator -a codex -y
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]]; then
+            npx --yes skills add "$GITHUB_REPOSITORY" --skill animator -a codex -y
+            diff -qr --exclude=__pycache__ "$source_dir/skills/animator" .agents/skills/animator
+          else
+            npx --yes skills add "$source_dir" --skill animator -a codex -y
+          fi
           run() { uv run --no-project --script .agents/skills/animator/scripts/run.py "$@"; }
           run doctor
           run demo demo
           ffprobe -v error -show_entries stream=codec_name,width,height demo/master.mp4
+          mkdir silent
+          cp "$source_dir/examples/dns/scene_00.png" silent/scene_00.png
+          cp "$source_dir/examples/pack/scene_00.png" silent/scene_01.png
+          run render silent --silent 1 --draft
+          run resume silent --silent 1 --draft > resume.log
+          test "$(grep -c Reusing resume.log)" = 2
           run init lesson
           run audio lesson --provider espeak --voice en
           run validate lesson

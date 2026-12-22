@@ -44,4 +44,6 @@ uv run --no-project --script "$RUN" demo outputs/first
 
 Примеры с английской локальной озвучкой: [дождевой сад по статье](https://github.com/t0uchY233/animator/releases/latest/download/rain.mp4), [запрос DNS](https://github.com/t0uchY233/animator/releases/latest/download/dns.mp4), [вертикальный ролик про рюкзак](https://github.com/t0uchY233/animator/releases/latest/download/pack.mp4). [Команды](skills/animator/references/runtime.md) · [Формат проекта](skills/animator/references/scenes.md) · [Исходники примеров](README.md#three-small-projects).
 
+На [сервере GitHub Actions с Ubuntu](https://github.com/t0uchY233/animator/actions/runs/51017303778) рендер каждого примера длительностью 8–11 секунд занял около 4–5 секунд на одном логическом ядре. Сценарий, рисунки и проверенная озвучка к этому моменту уже были готовы.
+
 [MIT](LICENSE). В основе [whiteboard-animator](https://github.com/masihsultani/whiteboard-animator) Масиха Султани. [Сведения о сторонних компонентах](THIRD_PARTY_NOTICES.md).

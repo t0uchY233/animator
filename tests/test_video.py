@@ -42,9 +42,19 @@ class ProjectTest(unittest.TestCase):
             '4\n00:00:01,650 --> 00:00:02,030\nКрасный квадрат.\n\n'])
         old = review_hash(shots)
         self.board.scenes[0].beats[0].narration = 'Different voice line.'
-        self.assertNotEqual(review_hash(self.load()), old)
+        changed = review_hash(self.load())
+        self.assertNotEqual(changed, old)
         self.regions['beat_windows'][0][1] = 0.2
-        self.assertNotEqual(review_hash(self.load()), review_hash(shots))
+        self.assertNotEqual(review_hash(self.load()), changed)
+
+    def test_long_beat_does_not_flash_last_word(self):
+        shot = self.load()[0]
+        shot.lines[0] = 'Your browser connects to that address.'
+        cues = captions(shot)
+        self.assertEqual(len(cues), 3)
+        self.assertIn('00:00:00,400', cues[1])
+        self.assertNotEqual(cues[1].splitlines()[2], 'address.')
+        self.assertEqual(' '.join(cue.splitlines()[2] for cue in cues[:2]), shot.lines[0])
 
     def test_bad_windows_and_missing_beats(self):
         for windows in [[[0, .8], [.5, 1]], [[0, .4], [.5, 2]], [[0, .4]], [[0, 0], [.5, 1]]]:

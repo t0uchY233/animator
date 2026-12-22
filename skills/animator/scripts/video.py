@@ -24,13 +24,28 @@ def timestamp(ms: int) -> str:
     return f'{hours:02}:{minutes:02}:{seconds:02},{ms:03}'
 
 
+def phrases(line: str, width: int) -> list[str]:
+    chunks = textwrap.wrap(' '.join(line.split()), width=width, break_on_hyphens=False)
+    if len(chunks) > 1:
+        # A final word on its own flashes too briefly. Balance the last pair.
+        a, b = chunks[-2:]
+        while ' ' in a:
+            prefix, word = a.rsplit(' ', 1)
+            tail = word + ' ' + b
+            if len(tail) > width or abs(len(prefix) - len(tail)) >= abs(len(a) - len(b)):
+                break
+            a, b = prefix, tail
+        chunks[-2:] = [a, b]
+    return chunks
+
+
 def captions(shot: Shot, offset: int = 0, first: int = 1, portrait: bool = False) -> list[str]:
     cues = []
     for line, element in zip(shot.lines, shot.elements):
         start = round(element['start'] * 1000)
         duration = round(element['end'] * 1000) - start
         # Only the beat's endpoints are measured. Keep interpolated phrases inside it.
-        chunks = textwrap.wrap(' '.join(line.split()), width=34, break_on_hyphens=False)
+        chunks = phrases(line, 34)
         total = sum(map(len, chunks))
         elapsed = 0
         left = start
@@ -40,7 +55,7 @@ def captions(shot: Shot, offset: int = 0, first: int = 1, portrait: bool = False
             if right <= left:
                 raise ValueError('caption too long for the measured window')
             if portrait:
-                chunk = textwrap.fill(chunk, width=19, break_on_hyphens=False)
+                chunk = '\n'.join(phrases(chunk, 19))
             cues.append(f'{first + len(cues)}\n{timestamp(offset+left)} --> {timestamp(offset+right)}\n{chunk}\n\n')
             left = right
     return cues
