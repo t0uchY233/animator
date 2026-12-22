@@ -57,7 +57,7 @@ class SpeechTests(unittest.TestCase):
                 self.generate(redo=redo)
         with self.assertRaisesRegex(ValueError, "voice"):
             self.generate(voice="slt,volume=2")
-        with self.assertRaisesRegex(ValueError, "voice"):
+        with patch.dict(os.environ, FISH_AUDIO_VOICE=""), self.assertRaisesRegex(ValueError, "voice"):
             self.generate(provider="fish")
         with patch.dict(os.environ, FISH_AUDIO_API_KEY=""):
             with self.assertRaisesRegex(ValueError, "FISH_AUDIO_API_KEY"):

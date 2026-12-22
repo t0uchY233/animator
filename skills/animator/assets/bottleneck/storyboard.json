@@ -1,0 +1,57 @@
+{
+  "title": "Где тормозит работа",
+  "scenes": [
+    {
+      "title": "ШАГ 1: ВЫБИРАЕМ ПРОЦЕСС",
+      "beats": [
+        {
+          "label": "ЗАВОД: 100-30-100",
+          "visual": "three linked gears with two blue outer gears and one tiny red bottleneck gear in the middle",
+          "narration": "Быстрая проверка. На заводе три станка, они делают сто, тридцать и сто деталей в день. Первый разогнали вдвое. Сколько деталей выпустит завод? Всё те же тридцать."
+        },
+        {
+          "label": "30 ИЗ 100 ЗАЯВОК",
+          "visual": "yellow tall stack of 100 envelopes next to a small green checked folder of 30",
+          "narration": "Возьмём отдел продаж промышленного оборудования. За неделю падает сто заявок, но расчёт за три дня получают только тридцать клиентов. Остальные уходят к конкурентам."
+        },
+        {
+          "label": "ПРОЦЕСС, НЕ ДОЛЖНОСТЬ",
+          "visual": "blue repeating circular workflow arrows around a small gear",
+          "narration": "У каждого сотрудника десятки разных задач, поэтому автоматизировать должность целиком бессмысленно. Берём одну регулярную работу с понятным показателем."
+        },
+        {
+          "label": "+750 ТЫС. В НЕДЕЛЮ",
+          "visual": "green upward profit arrow beside a gold stack of coins",
+          "narration": "Сначала считаем деньги, потом пишем код. Поднимем долю предложений в срок с тридцати до восьмидесяти процентов и получим семьсот пятьдесят тысяч дополнительной прибыли в неделю."
+        }
+      ],
+      "layout": "Four evenly spaced icons in a 2x2 grid across the 16:9 canvas: top row has the three gears on the left and the envelopes stack on the right connected by a thin black arrow pointing right; bottom row has the repeating workflow arrows on the left and the green profit arrow with coins on the right connected by a thin black arrow pointing right."
+    },
+    {
+      "title": "ШАГ 2: ИЩЕМ УЗКУЮ РОЛЬ",
+      "beats": [
+        {
+          "label": "НАЛОГ НА СВЯЗЬ",
+          "visual": "orange stopwatch tangled with two overlapping speech bubbles",
+          "narration": "Три дня почти никогда не уходят на саму работу. До шестидесяти процентов времени в офисе съедает налог на связь, когда люди передают задачи, сидят на созвонах и ждут ответа."
+        },
+        {
+          "label": "ОЧЕРЕДЬ У ЭКСПЕРТА",
+          "visual": "red huge stack of folders towering over one stressed stick-figure engineer",
+          "narration": "В отделе продаж на сотню подборов техническим экспертам нужно двести часов, а свободно у них всего шестьдесят. Очередь копится ровно перед ними."
+        },
+        {
+          "label": "НАЙМ НЕ СПАСАЕТ",
+          "visual": "gray trio of stick figures tangled in messy crossing lines",
+          "narration": "Любой руководитель сразу хочет нанять ещё пару инженеров. Иногда это выручает, но раздутый отдел начинает тратить полдня на споры о том, кто какую заявку забирает."
+        },
+        {
+          "label": "ИНСТРУМЕНТ МЕНЕДЖЕРУ",
+          "visual": "A green magnifying glass inspecting one catalogue sheet with a green check mark",
+          "narration": "Проще убрать саму передачу. Даём менеджеру подбор по каталогу, и типовые заявки он закрывает сам, без звонка эксперту."
+        }
+      ],
+      "layout": "Four evenly spaced icons in a 2x2 grid across the 16:9 canvas: top row has the stopwatch with speech bubbles on the left and the huge folder stack on the right connected by a thin black arrow pointing right; bottom row has the three tangled figures on the left and the magnifying glass catalog on the right connected by a thin black arrow pointing right."
+    }
+  ]
+}

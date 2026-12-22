@@ -187,8 +187,9 @@ def synthesize(project: Path, scenes: list[list[str]], provider: str,
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_+-]*", voice):
             raise ValueError("Choose an espeak-ng voice such as en or ru")
     elif provider == "fish":
-        if not voice or not voice.strip():
-            raise ValueError("Fish Audio requires an explicit --voice ID")
+        voice = (voice or os.getenv("FISH_AUDIO_VOICE", "")).strip()
+        if not voice:
+            raise ValueError("Fish Audio requires an authorized --voice ID or FISH_AUDIO_VOICE")
         model = os.getenv("FISH_AUDIO_MODEL", "").strip() or "s3-pro-free"
     else:
         raise ValueError("Choose flite, espeak or fish")

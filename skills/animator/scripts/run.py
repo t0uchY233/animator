@@ -51,13 +51,17 @@ def arguments():
     parser = argparse.ArgumentParser(prog='animator', description='Make whiteboard videos in a project folder.')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('doctor', help='check local tools without contacting any speech provider')
-    demo = commands.add_parser('demo', help='render the bundled silent drawing')
+    demo = commands.add_parser('demo', help='render two illustrated scenes with reviewed Fish Audio narration')
     demo.add_argument('project', type=Path, help='new output folder')
     init = commands.add_parser('init', help='start a new project from the editable example')
     init.add_argument('project', type=Path)
+    for name, help_text in [('prompts', 'prepare scene prompts for the agent’s image tool and extract narration'),
+                            ('regions', 'locate drawings and labels on new 2x2 boards without replacing manual regions')]:
+        commands.add_parser(name, help=help_text).add_argument('project', type=Path)
     audio = commands.add_parser('audio', help='synthesize storyboard lines; reuse unchanged takes')
     audio.add_argument('project', type=Path)
-    audio.add_argument('--provider', choices=['flite', 'espeak', 'fish'], required=True)
+    audio.add_argument('--provider', choices=['flite', 'espeak', 'fish'], required=True,
+                       help='Fish for production; Flite/eSpeak for explicit offline previews')
     audio.add_argument('--voice', help='Flite voice, eSpeak language, or authorized Fish voice ID')
     audio.add_argument('--redo', nargs=2, type=int, metavar=('SCENE', 'BEAT'))
     for name in ['validate', 'approve', 'render', 'resume']:
@@ -83,15 +87,15 @@ def run(args):
     if args.command == 'doctor':
         return doctor()
     root = args.project.resolve()
+    sample = HERE / 'assets' / 'bottleneck'
     if args.command == 'init':
-        shutil.copytree(HERE / 'assets' / 'rain', root)
-        print(f'Edit {root / "storyboard.json"}, PNG and regions before synthesis.')
+        shutil.copytree(sample, root, ignore=shutil.ignore_patterns('*.wav', 'approval.sha256', 'audio_timings.json'))
+        print(f'Editable example at {root}. Voice, timings and approval deliberately excluded.')
         return 0
     if args.command == 'demo':
-        root.mkdir(parents=True, exist_ok=False)
-        shot = Shot(HERE / 'assets' / 'rain' / 'scene_00.png', None, [], [], 5.0)
-        export(root, [shot], 'master', 24, False)
-        return 0
+        shutil.copytree(sample, root)
+        args.mode = 'master'
+        args.draft = False
     if not root.is_dir():
         raise ValueError(f'no project directory: {root}')
     if getattr(args, 'silent', None) is not None:
@@ -104,6 +108,13 @@ def run(args):
         shots = [Shot(path, None, [], [], args.silent) for path in files]
     else:
         board = Storyboard.model_validate_json((root / 'storyboard.json').read_bytes())
+        if args.command in ('prompts', 'regions'):
+            import boards
+            if args.command == 'prompts':
+                boards.prompts(root, board)
+            else:
+                boards.regions(root, board)
+            return 0
         if args.command == 'audio':
             synthesize(root, board.lines, args.provider, args.voice, tuple(args.redo) if args.redo else None)
             print('Listen to all scene WAVs and compare them with the script before approval.')

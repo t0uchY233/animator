@@ -1,6 +1,6 @@
 # Input contract
 
-`init` copies a working example from `assets/rain/`. Files use UTF-8. Create one `storyboard.json` in the project. Scenes start at **00**, beats start at **1**. One scene can have one or more beats.
+For a new lesson create an empty project directory and write its UTF-8 `storyboard.json`. Scenes start at **00**, beats at **1**. Use the [two-board example](../assets/bottleneck/storyboard.json) for the standard four-beat composition. For custom art or an existing recording other counts work with manual boxes. Here is a minimal custom layout:
 
 ```json
 {"title":"A rain garden","scenes":[{"title":"Runoff","layout":"Left to right","beats":[
@@ -9,11 +9,9 @@
 ]}]}
 ```
 
-Draw `scene_00.png`, `scene_01.png`, etc. A useful prompt for the host image generator:
+After image generation inspect `scene_00.png`, `scene_01.png`, etc. Use pure white and keep each below 12 megapixels. The drawing engine scales long edges down to 1280 pixels.
 
-> Draw one 16:9 board in black felt-tip lines on pure white. Use two flat accent colors, clear silhouettes, generous margins and short uppercase labels in the viewer's language. Draw one icon per spoken beat in reading order. Leave white gutters between beats. No frame, gradients, shadows, watermarks or extra words.
-
-For four beats use a 2×2 grid. Adapt the layout to the number of beats, as in the two-column example. Use the same palette and labels throughout. Programmatic drawings work too. Avoid photos and complex textured backgrounds. Keep input below 12 megapixels; the drawing engine scales long edges down to 1280 pixels.
+For titled 2×2 boards run `animator regions DIR`. It finds white gutters and ink bounds for the heading, subjects, labels and optional horizontal arrows. The heading belongs to beat 1 and arrows to their destination beats. It skips existing region files. Verify semantic assignments visually: pixel coverage alone cannot tell an arrow from a word. If a board has uneven spacing, a nonstandard arrangement or failed detection, mark boxes manually. Use the [sample region plan](../assets/bottleneck/scene_00.regions.json) as a guide, never as coordinates for a different drawing.
 
 Create `scene_00.regions.json` alongside the PNG. The example uses two equal columns:
 

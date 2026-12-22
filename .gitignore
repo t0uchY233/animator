@@ -5,7 +5,7 @@ __pycache__/
 *.py[cod]
 *.skill
 *.wav
-!examples/voice/*.wav
+!skills/animator/assets/bottleneck/scene_0[01].wav
 *.mp4
 *.srt
 .DS_Store
@@ -15,4 +15,6 @@ outputs/
 audio_timings.json
 audio_qc_report.md
 approval.sha256
+!skills/animator/assets/bottleneck/audio_timings.json
+!skills/animator/assets/bottleneck/approval.sha256
 beats/

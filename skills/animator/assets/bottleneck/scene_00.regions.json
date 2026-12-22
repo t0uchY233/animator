@@ -1,0 +1,114 @@
+{
+  "regions": [
+    {
+      "label": "title",
+      "beat": 1,
+      "box": {
+        "ymin": 103,
+        "xmin": 222,
+        "ymax": 186,
+        "xmax": 778
+      }
+    },
+    {
+      "label": "beat1_icon",
+      "beat": 1,
+      "box": {
+        "ymin": 275,
+        "xmin": 158,
+        "ymax": 447,
+        "xmax": 329
+      }
+    },
+    {
+      "label": "beat1_label",
+      "beat": 1,
+      "box": {
+        "ymin": 472,
+        "xmin": 117,
+        "ymax": 527,
+        "xmax": 370
+      }
+    },
+    {
+      "label": "arrow_top",
+      "beat": 2,
+      "box": {
+        "ymin": 349,
+        "xmin": 433,
+        "ymax": 408,
+        "xmax": 566
+      }
+    },
+    {
+      "label": "beat2_icon",
+      "beat": 2,
+      "box": {
+        "ymin": 276,
+        "xmin": 679,
+        "ymax": 444,
+        "xmax": 827
+      }
+    },
+    {
+      "label": "beat2_label",
+      "beat": 2,
+      "box": {
+        "ymin": 472,
+        "xmin": 633,
+        "ymax": 519,
+        "xmax": 873
+      }
+    },
+    {
+      "label": "beat3_icon",
+      "beat": 3,
+      "box": {
+        "ymin": 633,
+        "xmin": 190,
+        "ymax": 816,
+        "xmax": 297
+      }
+    },
+    {
+      "label": "beat3_label",
+      "beat": 3,
+      "box": {
+        "ymin": 842,
+        "xmin": 77,
+        "ymax": 898,
+        "xmax": 411
+      }
+    },
+    {
+      "label": "arrow_bottom",
+      "beat": 4,
+      "box": {
+        "ymin": 700,
+        "xmin": 433,
+        "ymax": 760,
+        "xmax": 566
+      }
+    },
+    {
+      "label": "beat4_icon",
+      "beat": 4,
+      "box": {
+        "ymin": 630,
+        "xmin": 684,
+        "ymax": 818,
+        "xmax": 821
+      }
+    },
+    {
+      "label": "beat4_label",
+      "beat": 4,
+      "box": {
+        "ymin": 843,
+        "xmin": 614,
+        "ymax": 898,
+        "xmax": 892
+      }
+    }
+  ]
+}

@@ -32,16 +32,21 @@ jobs:
           fi
           run() { uv run --no-project --script .agents/skills/animator/scripts/run.py "$@"; }
           run doctor
-          run demo demo
-          ffprobe -v error -show_entries stream=codec_name,width,height demo/master.mp4
+          run init lesson
+          run prompts lesson
+          test ! -f lesson/approval.sha256
+          test ! -f lesson/scene_00.wav
           mkdir silent
-          cp "$source_dir/examples/dns/scene_00.png" silent/scene_00.png
-          cp "$source_dir/examples/pack/scene_00.png" silent/scene_01.png
+          cp lesson/*.png silent/
           run render silent --silent 1 --draft
           run resume silent --silent 1 --draft > resume.log
           test "$(grep -c Reusing resume.log)" = 2
-          run init lesson
-          run audio lesson --provider espeak --voice en
+          mkdir detected
+          cp lesson/*.png lesson/storyboard.json detected/
+          run regions detected
+          run audio detected --provider espeak --voice ru
+          run validate detected
+          run audio lesson --provider espeak --voice ru
           run validate lesson
           if run render lesson --subtitles 2>error.txt; then exit 1; fi
           grep -F 'audio not approved' error.txt
@@ -52,7 +57,7 @@ jobs:
         run: |
           mkdir -p dist
           python - <<'PY'
-          import re, zipfile
+          import os, re, zipfile
           from pathlib import Path
           skill = Path('skills/animator')
           files = sorted(p for p in skill.rglob('*') if p.is_file() and '__pycache__' not in p.parts)
@@ -60,7 +65,8 @@ jobs:
           assert (skill/'SKILL.md').read_text().startswith('---\nname: animator\n')
           with zipfile.ZipFile('dist/animator.skill', 'w', compression=zipfile.ZIP_DEFLATED) as z:
               for p in files:
-                  assert not p.is_symlink() and (p.suffix in {'.py','.md','.png','.json'} or p.name == 'LICENSE'), p
+                  recording = p.parent == skill/'assets/bottleneck' and p.name in {'scene_00.wav','scene_01.wav','approval.sha256'}
+                  assert not p.is_symlink() and (recording or p.suffix in {'.py','.md','.png','.json'} or p.name == 'LICENSE'), p
                   if p.suffix == '.md':
                       for link in re.findall(r'\]\(([^)]+)\)', p.read_text()):
                           if not link.startswith('https://'):
@@ -69,35 +75,31 @@ jobs:
           with zipfile.ZipFile('dist/animator.skill') as z:
               assert z.testzip() is None
               assert 'animator/scripts/run.py' in z.namelist()
+              z.extractall(Path(os.environ['RUNNER_TEMP']) / 'installed')
           PY
       - name: Render only the independently reviewed recordings
         run: |
           set -euo pipefail
-          here="$PWD"
-          out="$here/dist"
+          out="$PWD/dist"
           cd "$RUNNER_TEMP/first run"
-          run() { uv run --offline --no-project --script .agents/skills/animator/scripts/run.py "$@"; }
-          for name in rain dns pack; do
-            if [[ "$name" == rain ]]; then
-              run init "$name"
-            else
-              cp -r "$here/examples/$name" "$name"
+          run() { uv run --offline --no-project --script "$RUNNER_TEMP/installed/animator/scripts/run.py" "$@"; }
+          run demo lesson-demo 2>&1 | tee master.log
+          for mode in master subtitles reels; do
+            flags=()
+            if [[ "$mode" != master ]]; then
+              flags+=("--$mode")
+              run render lesson-demo "${flags[@]}" 2>&1 | tee "$mode.log"
+              cp "lesson-demo/$mode.srt" "$out/"
             fi
-            cp "$here/examples/voice/$name.wav" "$name/scene_00.wav"
-            cp "$here/examples/voice/$name.json" "$name/audio_timings.json"
-            cp "$here/examples/voice/$name.sha256" "$name/approval.sha256"
-            flag=subtitles
-            if [[ "$name" == pack ]]; then flag=reels; fi
-            time run render "$name" "--$flag" 2>&1 | tee "$name.log"
-            grep -F 'spanning=0, unmatched=0' "$name.log"
-            run resume "$name" "--$flag" | grep -F 'Reusing scene_00.png'
-            cp "$name/$flag.mp4" "$out/$name.mp4"
-            cp "$name/$flag.srt" "$out/$name.srt"
-            ffprobe -v error -show_entries stream=codec_name,width,height:format=duration,size "$out/$name.mp4"
+            test "$(grep -c 'spanning=0, unmatched=0' "$mode.log")" -ge 2
+            run resume lesson-demo "${flags[@]}" > resume.log
+            test "$(grep -c Reusing resume.log)" = 2
+            cp "lesson-demo/$mode.mp4" "$out/"
+            ffprobe -v error -show_entries stream=codec_name,width,height:format=duration,size "$out/$mode.mp4"
           done
-          ffmpeg -loglevel error -i "$out/rain.mp4" -filter_complex 'fps=8,scale=560:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer' -loop 0 "$out/rain.gif"
           cd "$out"
-          sha256sum animator.skill *.mp4 *.srt *.gif > SHA256SUMS
+          ffmpeg -loglevel error -i master.mp4 -t 32.6 -filter_complex 'setpts=0.28*PTS,fps=10,scale=720:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer' -loop 0 preview.gif
+          sha256sum animator.skill *.mp4 *.srt preview.gif > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: animator

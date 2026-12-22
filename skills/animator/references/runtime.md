@@ -8,33 +8,42 @@ animator() { uv run --no-project --script "$RUN" "$@"; }
 animator doctor
 ```
 
-[uv](https://docs.astral.sh/uv/getting-started/installation/) resolves the Python environment, including the MIT whiteboard engine with CRAFT, on the first run. Allow space for the model (about 83 MB), scientific libraries and video segments. For a warmed cache use `uv run --offline --no-project --script ...`. No project virtualenv or `.env` is needed. Use a standard FFmpeg build with `ffprobe`, `libx264` and AAC. On Debian/Ubuntu the system packages are `ffmpeg fonts-dejavu-core espeak-ng`. On macOS use Homebrew's `ffmpeg` and `espeak-ng`. Check `doctor`: captions need the subtitles filter (libass) and a font covering the target script. Some builds omit Flite. Report unavailable capabilities; do not install system packages without permission.
+[uv](https://docs.astral.sh/uv/getting-started/installation/) resolves the Python environment, including the MIT whiteboard engine with CRAFT, on the first run. Allow space for the model (about 83 MB), scientific libraries and video segments. For a warmed cache use `uv run --offline --no-project --script ...`. No project virtualenv or `.env` is needed. Use FFmpeg with `ffprobe`, `libx264` and AAC. On Debian/Ubuntu use `ffmpeg fonts-dejavu-core`. On macOS use Homebrew's `ffmpeg`. Check `doctor`: captions need the subtitles filter (libass) and a font covering the target script. Offline test voices are optional. Report unavailable capabilities; do not install system packages without permission.
+
+`doctor` only checks local dependencies and credential presence. For new lessons separately confirm that the host can read the source, generate and view actual images, run independent editing and listen to WAVs. Establish the authorized speech provider and any spending or data-transfer limits before contacting it. Neither web access nor a language model alone supplies image generation.
 
 ## Commands
 
 ```sh
-animator demo outputs/first-drawing
-animator init outputs/garden
-animator audio outputs/garden --provider flite
-animator validate outputs/garden
+animator demo outputs/first
+animator render outputs/first --subtitles
 ```
 
-`demo` and `init` refuse existing directories. `init` copies an editable example. Replace its article, transcript, PNG and regions before starting your own story. For silent output use `render DIR --silent 8` with only numbered PNGs. For narration choose exactly one source:
+`demo` creates a new directory, copies two complete reviewed boards and renders `master.mp4`. No provider requests. `init DIR` copies the example as an editable template without WAVs, approval or timings. Both require a new directory. Neither command starts a new topic. For your own lesson create an empty folder, write its reviewed storyboard, then:
 
-- `audio DIR --provider flite` uses the English `slt` voice built into some FFmpeg packages. Suitable for a quick offline example.
-- `audio DIR --provider espeak --voice ru` uses local eSpeak NG. Specify a language supported by `espeak-ng --voices`.
-- `audio DIR --provider fish --voice VOICE_ID` transmits the lines to Fish Audio and may cost money. Use a voice the user can use. The process reads `FISH_AUDIO_API_KEY` from its environment, optionally `FISH_AUDIO_MODEL` (default `s3-pro-free`). Never print secrets or put them in the project. If the provider rejects the selected model, use a supported model on the user's account.
-- For supplied recordings skip `audio` entirely. Use actual measured windows, not estimated text lengths.
+```sh
+animator prompts outputs/lesson
+# Call the host generator, inspect the returned images and save scene_XX.png.
+animator regions outputs/lesson
+# Only with authorization and a configured voice:
+animator audio outputs/lesson --provider fish
+animator validate outputs/lesson
+```
+
+- `prompts` writes one UTF-8 request per scene under `prompts/` and refreshes `narration_final.txt`. It does not send anything. Send only the requests corresponding to the current storyboard, not stale files from removed scenes.
+- `audio DIR --provider fish` sends spoken lines to Fish Audio and can incur charges. Set `FISH_AUDIO_API_KEY` and an authorized `FISH_AUDIO_VOICE` via the process environment. An explicit `--voice ID` overrides that selection. The Russian example used the Energetic Narrator voice (`48ec28a45588422b977a86460c11977f`) and `s3-pro-free`. Confirm access and usage rights. Override the model with `FISH_AUDIO_MODEL` if necessary. Never print keys or save them in project files. A missing credential is a blocker for synthesis, not permission to change providers.
+- With supplied recordings skip `audio` entirely. Use actual measured windows, not estimated text lengths. For a silent animation run `render DIR --silent 8` on PNGs alone.
+- Only if explicitly requested for scratch listening, `audio DIR --provider flite` uses an English FFmpeg voice; `audio DIR --provider espeak --voice ru` uses local eSpeak NG. Use a separate preview directory. Never substitute these for a requested natural voice.
 
 Re-run the same audio command to reuse unchanged lines. Append `--redo 0 2` to force a new take of scene 00, beat 2. A new voice or provider invalidates previous takes. Only run one writer per project. Generated files need a local filesystem supporting hard links. `.speech/` stores cached takes, ownership records and timing data; keep it private with the WAVs.
 
 After actual listening approval:
 
 ```sh
-animator approve outputs/garden --reviewer 'listener name'
-animator render outputs/garden
-animator render outputs/garden --subtitles
-animator render outputs/garden --reels
+animator approve outputs/lesson --reviewer 'listener name'
+animator render outputs/lesson
+animator render outputs/lesson --subtitles
+animator render outputs/lesson --reels
 ```
 
 `master.mp4` is clean. `subtitles.mp4` is 1280×720. `reels.mp4` fits the full board into 1080×1920; it does not select excerpts. Both captioned exports have a UTF-8 SRT. Reels and landscape have independent caches. Editing the SRT does not change burned-in text.

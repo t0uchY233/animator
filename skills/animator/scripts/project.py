@@ -22,6 +22,7 @@ class Beat(BaseModel):
 
 
 class Scene(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, str_min_length=1)
     title: str
     layout: str
     beats: list[Beat] = Field(min_length=1)
