@@ -1,0 +1,31 @@
+{
+  "title": "How a rain garden works",
+  "scenes": [
+    {
+      "title": "How a rain garden works",
+      "layout": "2x2, left to right, top to bottom",
+      "beats": [
+        {
+          "label": "Roof runoff",
+          "visual": "Rain flows down a roof and downspout.",
+          "narration": "Rain runs off the roof."
+        },
+        {
+          "label": "Rain garden",
+          "visual": "Flowers flank a shallow pool.",
+          "narration": "A shallow dip catches the runoff."
+        },
+        {
+          "label": "Into the soil",
+          "visual": "Water moves down beside branching roots.",
+          "narration": "Water soaks into the soil."
+        },
+        {
+          "label": "Less runoff",
+          "visual": "A small trickle reaches a street grate.",
+          "narration": "Less reaches the storm drain."
+        }
+      ]
+    }
+  ]
+}

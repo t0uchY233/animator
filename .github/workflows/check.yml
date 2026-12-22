@@ -1,0 +1,94 @@
+name: Check animator
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  skill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core espeak-ng
+      - name: Test captions, audio ownership, timing and regions
+        run: |
+          export PYTHONPATH="$PWD/skills/animator/scripts"
+          uv run --no-project --with whiteboard-animator==0.1.1 --with 'httpx>=0.27,<1' python -m unittest discover -s tests -v
+      - name: Install only animator and run outside the repository
+        env:
+          DISABLE_TELEMETRY: '1'
+        run: |
+          source_dir="$PWD"
+          mkdir -p "$RUNNER_TEMP/first run"
+          cd "$RUNNER_TEMP/first run"
+          npx --yes skills add "$source_dir" --skill animator -a codex -y
+          run() { uv run --no-project --script .agents/skills/animator/scripts/run.py "$@"; }
+          run doctor
+          run demo demo
+          ffprobe -v error -show_entries stream=codec_name,width,height demo/master.mp4
+          run init lesson
+          run audio lesson --provider espeak --voice en
+          run validate lesson
+          if run render lesson --subtitles 2>error.txt; then exit 1; fi
+          grep -F 'audio not approved' error.txt
+          run audio lesson --provider espeak --voice ru --redo 0 2
+          run validate lesson
+          cd "$source_dir"
+      - name: Build a single installable skill and check its contents
+        run: |
+          mkdir -p dist
+          python - <<'PY'
+          import re, zipfile
+          from pathlib import Path
+          skill = Path('skills/animator')
+          files = sorted(p for p in skill.rglob('*') if p.is_file() and '__pycache__' not in p.parts)
+          assert list(Path('skills').rglob('SKILL.md')) == [skill/'SKILL.md']
+          assert (skill/'SKILL.md').read_text().startswith('---\nname: animator\n')
+          with zipfile.ZipFile('dist/animator.skill', 'w', compression=zipfile.ZIP_DEFLATED) as z:
+              for p in files:
+                  assert not p.is_symlink() and (p.suffix in {'.py','.md','.png','.json'} or p.name == 'LICENSE'), p
+                  if p.suffix == '.md':
+                      for link in re.findall(r'\]\(([^)]+)\)', p.read_text()):
+                          if not link.startswith('https://'):
+                              assert (p.parent / link).is_file(), link
+                  z.write(p, p.relative_to(skill.parent))
+          with zipfile.ZipFile('dist/animator.skill') as z:
+              assert z.testzip() is None
+              assert 'animator/scripts/run.py' in z.namelist()
+          PY
+      - name: Render only the independently reviewed recordings
+        run: |
+          set -euo pipefail
+          here="$PWD"
+          out="$here/dist"
+          cd "$RUNNER_TEMP/first run"
+          run() { uv run --offline --no-project --script .agents/skills/animator/scripts/run.py "$@"; }
+          for name in rain dns pack; do
+            if [[ "$name" == rain ]]; then
+              run init "$name"
+            else
+              cp -r "$here/examples/$name" "$name"
+            fi
+            cp "$here/examples/voice/$name.wav" "$name/scene_00.wav"
+            cp "$here/examples/voice/$name.json" "$name/audio_timings.json"
+            cp "$here/examples/voice/$name.sha256" "$name/approval.sha256"
+            flag=subtitles
+            if [[ "$name" == pack ]]; then flag=reels; fi
+            time run render "$name" "--$flag" 2>&1 | tee "$name.log"
+            grep -F 'spanning=0, unmatched=0' "$name.log"
+            run resume "$name" "--$flag" | grep -F 'Reusing scene_00.png'
+            cp "$name/$flag.mp4" "$out/$name.mp4"
+            cp "$name/$flag.srt" "$out/$name.srt"
+            ffprobe -v error -show_entries stream=codec_name,width,height:format=duration,size "$out/$name.mp4"
+          done
+          ffmpeg -loglevel error -i "$out/rain.mp4" -filter_complex 'fps=8,scale=560:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer' -loop 0 "$out/rain.gif"
+          cd "$out"
+          sha256sum animator.skill *.mp4 *.srt *.gif > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: animator
+          path: dist/
+          if-no-files-found: error

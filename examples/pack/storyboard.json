@@ -1,0 +1,31 @@
+{
+  "title": "Pack a backpack for the trail",
+  "scenes": [
+    {
+      "title": "Pack a backpack for the trail",
+      "layout": "2x2, left to right, top to bottom",
+      "beats": [
+        {
+          "label": "Soft gear low",
+          "visual": "A rolled sleeping bag fills the base.",
+          "narration": "Pack your sleeping bag first."
+        },
+        {
+          "label": "Weight close",
+          "visual": "A full bottle sits against the back panel.",
+          "narration": "Keep weight close to your back."
+        },
+        {
+          "label": "Jacket on top",
+          "visual": "A bright rain jacket sits on top.",
+          "narration": "Keep your rain jacket on top."
+        },
+        {
+          "label": "Cinch the sides",
+          "visual": "Two side straps compress the load.",
+          "narration": "Tighten the side straps."
+        }
+      ]
+    }
+  ]
+}

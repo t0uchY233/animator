@@ -1,0 +1,31 @@
+{
+  "title": "A DNS lookup on a cache miss",
+  "scenes": [
+    {
+      "title": "A DNS lookup on a cache miss",
+      "layout": "2x2, left to right, top to bottom",
+      "beats": [
+        {
+          "label": "Domain name",
+          "visual": "A browser shows fern.example.",
+          "narration": "You enter a domain name."
+        },
+        {
+          "label": "Cache miss",
+          "visual": "A resolver searches its cache without success.",
+          "narration": "The resolver has no saved answer."
+        },
+        {
+          "label": "DNS reply",
+          "visual": "An authoritative server returns 192.0.2.7.",
+          "narration": "The domain\u2019s name server replies with an address."
+        },
+        {
+          "label": "Connection",
+          "visual": "A laptop exchanges data with a web server.",
+          "narration": "Your browser connects to that address."
+        }
+      ]
+    }
+  ]
+}

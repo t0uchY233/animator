@@ -1,0 +1,45 @@
+{
+  "idea": "A DNS lookup on a cache miss",
+  "regions": [
+    {
+      "label": "Domain name",
+      "beat": 1,
+      "box": {
+        "xmin": 0,
+        "xmax": 500,
+        "ymin": 0,
+        "ymax": 500
+      }
+    },
+    {
+      "label": "Cache miss",
+      "beat": 2,
+      "box": {
+        "xmin": 500,
+        "xmax": 1000,
+        "ymin": 0,
+        "ymax": 500
+      }
+    },
+    {
+      "label": "DNS reply",
+      "beat": 3,
+      "box": {
+        "xmin": 0,
+        "xmax": 500,
+        "ymin": 500,
+        "ymax": 1000
+      }
+    },
+    {
+      "label": "Connection",
+      "beat": 4,
+      "box": {
+        "xmin": 500,
+        "xmax": 1000,
+        "ymin": 500,
+        "ymax": 1000
+      }
+    }
+  ]
+}
